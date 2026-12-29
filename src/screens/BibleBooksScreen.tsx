@@ -5,24 +5,29 @@ import {
   StyleSheet,
   Text,
   TextInput,
-  useWindowDimensions,
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScreenHeader } from '../components/ScreenHeader';
 import { bookName, BOOKS } from '../constants/data';
 import { useApp } from '../context/AppContext';
+import { useResponsive } from '../hooks/useResponsive';
 import { FONTS, getCardSurface } from '../theme';
 
 export const BibleBooksScreen: React.FC = () => {
   const { colors, lang, push, back } = useApp();
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
+  const { width, isTablet, isWideTablet } = useResponsive();
   const [query, setQuery] = useState('');
   const [testament, setTestament] = useState<'ot' | 'nt'>('ot');
   const cardSurface = getCardSurface(colors);
 
-  const cols = width >= 600 ? 3 : 2;
+  const maxContainerWidth = isWideTablet ? 1080 : isTablet ? 860 : 640;
+  const hPad = isTablet ? 28 : 16;
+  const cols = isWideTablet ? 5 : isTablet ? 4 : width >= 600 ? 3 : 2;
+  const gap = isTablet ? 12 : 10;
+  const innerWidth = Math.min(width, maxContainerWidth) - hPad * 2;
+  const tileWidth = Math.floor((innerWidth - gap * (cols - 1)) / cols);
   const trimmed = query.trim().toLowerCase();
 
   const items = useMemo(() => {
@@ -43,8 +48,10 @@ export const BibleBooksScreen: React.FC = () => {
       contentContainerStyle={[
         styles.container,
         {
+          maxWidth: maxContainerWidth,
+          paddingHorizontal: hPad,
           paddingTop: insets.top + 4,
-          paddingBottom: insets.bottom + 36,
+          paddingBottom: insets.bottom + 104,
         },
       ]}
       keyboardShouldPersistTaps="handled"
@@ -118,7 +125,7 @@ export const BibleBooksScreen: React.FC = () => {
           </Text>
         </View>
       ) : (
-        <View style={styles.tiles}>
+        <View style={[styles.tiles, { gap }]}>
           {items.map((item) => (
             <Pressable
               key={item.idx}
@@ -126,7 +133,7 @@ export const BibleBooksScreen: React.FC = () => {
               style={({ pressed }) => [
                 styles.tile,
                 cardSurface,
-                { width: cols === 3 ? '31.8%' : '48.4%' },
+                { width: tileWidth },
                 pressed && { opacity: 0.72, transform: [{ scale: 0.98 }] },
               ]}
             >

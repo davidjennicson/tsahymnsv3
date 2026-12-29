@@ -4,13 +4,17 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScreenHeader } from '../components/ScreenHeader';
 import { DOCTRINES_EN, DOCTRINES_TA } from '../constants/data';
 import { useApp } from '../context/AppContext';
-import { FONTS, getCardSurface } from '../theme';
+import { useResponsive } from '../hooks/useResponsive';
+import { FONTS, getCardSurface, getReadingFontFamily } from '../theme';
 
 export const DoctrineScreen: React.FC = () => {
-  const { colors, fontSize, back } = useApp();
+  const { colors, fontSize, readingFont, back } = useApp();
   const insets = useSafeAreaInsets();
+  const { isTablet, isWideTablet } = useResponsive();
   const [langMode, setLangMode] = useState<'en' | 'ta'>('en');
   const cardSurface = getCardSurface(colors);
+  const maxContainerWidth = isWideTablet ? 1080 : isTablet ? 860 : 640;
+  const bodyFont = getReadingFontFamily(readingFont);
 
   const isTamil = langMode === 'ta';
   const doctrines = isTamil ? DOCTRINES_TA : DOCTRINES_EN;
@@ -22,8 +26,10 @@ export const DoctrineScreen: React.FC = () => {
       contentContainerStyle={[
         styles.container,
         {
+          maxWidth: maxContainerWidth,
+          paddingHorizontal: isTablet ? 28 : 16,
           paddingTop: insets.top + 4,
-          paddingBottom: insets.bottom + 36,
+          paddingBottom: insets.bottom + 104,
         },
       ]}
       showsVerticalScrollIndicator={false}
@@ -79,34 +85,59 @@ export const DoctrineScreen: React.FC = () => {
           : 'The 11 Articles of Faith'}
       </Text>
 
-      <View style={[styles.groupCard, cardSurface]}>
-        {doctrines.map((text, i) => {
-          const isLast = i === doctrines.length - 1;
-          return (
-            <View key={i}>
-              <View style={styles.rowInner}>
-                <Text style={[styles.num, { color: colors.red }]}>{i + 1}.</Text>
-                <Text
-                  style={[
-                    styles.body,
-                    {
-                      color: colors.fg,
-                      fontFamily: FONTS.serif,
-                      fontSize: fsPx,
-                      lineHeight: fsPx * 1.62,
-                    },
-                  ]}
-                >
-                  {text}
-                </Text>
-              </View>
-              {!isLast && (
-                <View style={[styles.divider, { backgroundColor: colors.line }]} />
-              )}
+      {isTablet ? (
+        <View style={styles.tabletGrid}>
+          {doctrines.map((text, i) => (
+            <View key={i} style={[styles.tabletCard, cardSurface]}>
+              <Text style={[styles.tabletBadge, { color: colors.red, backgroundColor: colors.tint }]}>
+                {i + 1}
+              </Text>
+              <Text
+                style={[
+                  styles.body,
+                  {
+                    color: colors.fg,
+                    fontFamily: bodyFont,
+                    fontSize: fsPx,
+                    lineHeight: fsPx * 1.62,
+                  },
+                ]}
+              >
+                {text}
+              </Text>
             </View>
-          );
-        })}
-      </View>
+          ))}
+        </View>
+      ) : (
+        <View style={[styles.groupCard, cardSurface]}>
+          {doctrines.map((text, i) => {
+            const isLast = i === doctrines.length - 1;
+            return (
+              <View key={i}>
+                <View style={styles.rowInner}>
+                  <Text style={[styles.num, { color: colors.red }]}>{i + 1}.</Text>
+                  <Text
+                    style={[
+                      styles.body,
+                      {
+                        color: colors.fg,
+                        fontFamily: bodyFont,
+                        fontSize: fsPx,
+                        lineHeight: fsPx * 1.62,
+                      },
+                    ]}
+                  >
+                    {text}
+                  </Text>
+                </View>
+                {!isLast && (
+                  <View style={[styles.divider, { backgroundColor: colors.line }]} />
+                )}
+              </View>
+            );
+          })}
+        </View>
+      )}
     </ScrollView>
   );
 };
@@ -170,5 +201,25 @@ const styles = StyleSheet.create({
   divider: {
     height: StyleSheet.hairlineWidth,
     marginLeft: 44,
+  },
+  tabletGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 14,
+  },
+  tabletCard: {
+    width: '48.2%',
+    borderRadius: 18,
+    padding: 18,
+    gap: 10,
+  },
+  tabletBadge: {
+    alignSelf: 'flex-start',
+    fontFamily: FONTS.sansBold,
+    fontSize: 13,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 8,
+    overflow: 'hidden',
   },
 });

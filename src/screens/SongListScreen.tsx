@@ -7,7 +7,6 @@ import {
   StyleSheet,
   Text,
   TextInput,
-  useWindowDimensions,
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -16,6 +15,7 @@ import { Icon } from '../components/Icons';
 import { ScreenHeader } from '../components/ScreenHeader';
 import { SONGBOOKS } from '../constants/data';
 import { useApp } from '../context/AppContext';
+import { useResponsive } from '../hooks/useResponsive';
 import {
   getSongSummariesInCollection,
   searchSongs,
@@ -59,7 +59,9 @@ export const SongListScreen: React.FC<SongListScreenProps> = ({
   const db = useSQLiteContext();
   const { colors, songLangMode, push, back } = useApp();
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
+  const { width, isTablet, isWideTablet } = useResponsive();
+  const maxContainerWidth = isWideTablet ? 1080 : isTablet ? 860 : 640;
+  const hPad = isTablet ? 28 : 16;
   const sb = SONGBOOKS[collectionIdx];
   const cardSurface = getCardSurface(colors);
   const isTcs = sb.k === 'tcs';
@@ -319,7 +321,13 @@ export const SongListScreen: React.FC<SongListScreenProps> = ({
       <View
         style={[
           styles.container,
-          { flex: 1, backgroundColor: colors.bg, paddingTop: insets.top + 4 },
+          {
+            flex: 1,
+            maxWidth: maxContainerWidth,
+            paddingHorizontal: hPad,
+            backgroundColor: colors.bg,
+            paddingTop: insets.top + 4,
+          },
         ]}
       >
         {listHeader}
@@ -332,9 +340,9 @@ export const SongListScreen: React.FC<SongListScreenProps> = ({
 
   if (showLetterGrid) {
     const letters = letterTab === 'ta' ? tamilLetters : englishLetters;
-    const cols = width >= 600 ? 8 : 5;
-    const gap = 8;
-    const innerWidth = Math.min(width, 640) - 32;
+    const cols = isWideTablet ? 12 : isTablet ? 10 : width >= 600 ? 8 : 5;
+    const gap = isTablet ? 10 : 8;
+    const innerWidth = Math.min(width, maxContainerWidth) - hPad * 2;
     const tileSize = Math.floor((innerWidth - gap * (cols - 1)) / cols);
 
     return (
@@ -343,8 +351,10 @@ export const SongListScreen: React.FC<SongListScreenProps> = ({
         contentContainerStyle={[
           styles.container,
           {
+            maxWidth: maxContainerWidth,
+            paddingHorizontal: hPad,
             paddingTop: insets.top + 4,
-            paddingBottom: insets.bottom + 36,
+            paddingBottom: insets.bottom + 104,
           },
         ]}
         keyboardShouldPersistTaps="handled"
@@ -446,8 +456,10 @@ export const SongListScreen: React.FC<SongListScreenProps> = ({
       contentContainerStyle={[
         styles.container,
         {
+          maxWidth: maxContainerWidth,
+          paddingHorizontal: hPad,
           paddingTop: insets.top + 4,
-          paddingBottom: insets.bottom + 36,
+          paddingBottom: insets.bottom + 104,
         },
       ]}
       data={rows}

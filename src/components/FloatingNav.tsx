@@ -1,60 +1,69 @@
 import React, { useEffect, useRef } from 'react';
-import { Animated, Easing, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Animated, Easing, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { BlurView } from 'expo-blur';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from '../context/AppContext';
+import { useResponsive } from '../hooks/useResponsive';
+import { FONTS } from '../theme';
 import { TabKey } from '../types';
 import { Icon, IconName } from './Icons';
 
 const TABS: { key: TabKey; icon: IconName; label: string }[] = [
   { key: 'home', icon: 'home', label: 'Home' },
   { key: 'bible', icon: 'bible', label: 'Bible' },
-  { key: 'songs', icon: 'songs', label: 'Songbook' },
+  { key: 'songs', icon: 'songs', label: 'Songs' },
   { key: 'doctrine', icon: 'doc', label: 'Doctrine' },
-  { key: 'marks', icon: 'mark', label: 'Bookmarks' },
+  { key: 'marks', icon: 'mark', label: 'Saved' },
 ];
 
-const BTN_W = 52;
-const GAP = 2;
+const GAP = 4;
 
-const HIDE_NAV_ROUTES = new Set([
-  'books',
-  'chapters',
-  'chapter',
-  'numbers',
-  'song',
+const ALWAYS_HIDE_NAV_ROUTES = new Set([
   'topic',
   'readset',
   'settings',
   'poster',
 ]);
 
+const PHONE_ONLY_HIDE_NAV_ROUTES = new Set([
+  'chapter',
+  'song',
+]);
+
 export const FloatingNav: React.FC = () => {
   const { colors, themeMode, activeTab, currentRoute, resetToTab, verseBarVisible } = useApp();
   const insets = useSafeAreaInsets();
-  const isHidden = verseBarVisible || HIDE_NAV_ROUTES.has(currentRoute.s);
+  const { isTablet } = useResponsive();
+  const btnWidth = isTablet ? 92 : 64;
+  const btnHeight = isTablet ? 54 : 52;
+
+  const isHidden =
+    verseBarVisible ||
+    ALWAYS_HIDE_NAV_ROUTES.has(currentRoute.s) ||
+    (!isTablet && PHONE_ONLY_HIDE_NAV_ROUTES.has(currentRoute.s));
+
   const activeIdx = Math.max(
     0,
     TABS.findIndex((t) => t.key === activeTab)
   );
-  const slideX = useRef(new Animated.Value(activeIdx * (BTN_W + GAP))).current;
+  const slideX = useRef(new Animated.Value(activeIdx * (btnWidth + GAP))).current;
   const navTranslateY = useRef(new Animated.Value(0)).current;
   const navOpacity = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
     Animated.spring(slideX, {
-      toValue: activeIdx * (BTN_W + GAP),
+      toValue: activeIdx * (btnWidth + GAP),
       useNativeDriver: true,
       damping: 24,
       stiffness: 280,
       mass: 0.75,
     }).start();
-  }, [activeIdx, slideX]);
+  }, [activeIdx, btnWidth, slideX]);
 
   useEffect(() => {
     Animated.parallel([
       Animated.spring(navTranslateY, {
-        toValue: isHidden ? 110 : 0,
+        toValue: isHidden ? 120 : 0,
         damping: 22,
         stiffness: 240,
         mass: 0.8,
@@ -79,7 +88,7 @@ export const FloatingNav: React.FC = () => {
       style={[
         styles.wrapper,
         {
-          bottom: Math.max(16, insets.bottom + 8),
+          bottom: Math.max(14, insets.bottom + 6),
           opacity: navOpacity,
           transform: [{ translateY: navTranslateY }],
         },
@@ -90,20 +99,20 @@ export const FloatingNav: React.FC = () => {
           styles.pill,
           {
             shadowColor: colors.shadowColor,
-            borderColor: colors.line,
+            borderColor: colors.line2,
             backgroundColor: Platform.OS === 'android' ? colors.navbg : 'transparent',
           },
         ]}
       >
         <BlurView
-          intensity={Platform.OS === 'ios' ? 65 : 35}
+          intensity={Platform.OS === 'ios' ? 70 : 38}
           tint={themeMode === 'dark' ? 'dark' : 'light'}
           style={StyleSheet.absoluteFill}
         />
         <View
           style={[
             StyleSheet.absoluteFill,
-            { backgroundColor: colors.navbg, opacity: Platform.OS === 'ios' ? 0.65 : 0.85 },
+            { backgroundColor: colors.navbg, opacity: Platform.OS === 'ios' ? 0.72 : 0.9 },
           ]}
         />
         <View style={styles.row}>
@@ -111,6 +120,8 @@ export const FloatingNav: React.FC = () => {
             style={[
               styles.indicator,
               {
+                width: btnWidth,
+                height: btnHeight,
                 backgroundColor: colors.tint,
                 transform: [{ translateX: slideX }],
               },
@@ -122,17 +133,30 @@ export const FloatingNav: React.FC = () => {
               <Pressable
                 key={tab.key}
                 onPress={() => handlePress(tab)}
-                style={styles.btn}
+                style={[styles.btn, { width: btnWidth, height: btnHeight }]}
                 accessibilityLabel={tab.label}
                 accessibilityRole="tab"
                 accessibilityState={{ selected: isOn }}
               >
                 <Icon
                   name={tab.icon}
-                  size={22}
+                  size={isTablet ? 20 : 19}
                   color={isOn ? colors.red : colors.t2}
-                  strokeWidth={1.8}
+                  strokeWidth={isOn ? 2 : 1.75}
                 />
+                <Text
+                  style={[
+                    styles.label,
+                    {
+                      color: isOn ? colors.red : colors.t2,
+                      fontFamily: isOn ? FONTS.sansSemi : FONTS.sansMedium,
+                      fontSize: isTablet ? 11 : 10,
+                    },
+                  ]}
+                  numberOfLines={1}
+                >
+                  {tab.label}
+                </Text>
               </Pressable>
             );
           })}
@@ -151,8 +175,8 @@ const styles = StyleSheet.create({
     zIndex: 20,
   },
   pill: {
-    borderRadius: 24,
-    padding: 6,
+    borderRadius: 28,
+    padding: 5,
     overflow: 'hidden',
     borderWidth: StyleSheet.hairlineWidth,
     shadowOffset: { width: 0, height: 10 },
@@ -169,14 +193,15 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 0,
     top: 0,
-    width: BTN_W,
-    height: BTN_W,
-    borderRadius: 18,
+    borderRadius: 22,
   },
   btn: {
-    width: BTN_W,
-    height: BTN_W,
     alignItems: 'center',
     justifyContent: 'center',
+    gap: 2,
+    borderRadius: 22,
+  },
+  label: {
+    letterSpacing: -0.1,
   },
 });

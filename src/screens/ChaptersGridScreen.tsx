@@ -4,13 +4,13 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  useWindowDimensions,
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScreenHeader } from '../components/ScreenHeader';
 import { bookName, BOOKS } from '../constants/data';
 import { useApp } from '../context/AppContext';
+import { useResponsive } from '../hooks/useResponsive';
 import { FONTS, getCardSurface } from '../theme';
 
 interface ChaptersGridScreenProps {
@@ -22,14 +22,16 @@ export const ChaptersGridScreen: React.FC<ChaptersGridScreenProps> = ({
 }) => {
   const { colors, lang, push, back } = useApp();
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
+  const { width, isTablet, isWideTablet } = useResponsive();
   const book = BOOKS[bookIdx];
   const title = bookName(bookIdx, lang);
   const cardSurface = getCardSurface(colors);
 
-  const cols = width >= 600 ? 7 : 5;
-  const gap = 8;
-  const innerWidth = Math.min(width, 640) - 32;
+  const maxContainerWidth = isWideTablet ? 1080 : isTablet ? 860 : 640;
+  const hPad = isTablet ? 28 : 16;
+  const cols = isWideTablet ? 10 : isTablet ? 8 : width >= 600 ? 7 : 5;
+  const gap = isTablet ? 10 : 8;
+  const innerWidth = Math.min(width, maxContainerWidth) - hPad * 2;
   const tileSize = Math.floor((innerWidth - gap * (cols - 1)) / cols);
 
   return (
@@ -38,8 +40,10 @@ export const ChaptersGridScreen: React.FC<ChaptersGridScreenProps> = ({
       contentContainerStyle={[
         styles.container,
         {
+          maxWidth: maxContainerWidth,
+          paddingHorizontal: hPad,
           paddingTop: insets.top + 4,
-          paddingBottom: insets.bottom + 36,
+          paddingBottom: insets.bottom + 104,
         },
       ]}
       showsVerticalScrollIndicator={false}

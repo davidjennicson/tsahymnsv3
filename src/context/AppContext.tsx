@@ -1,13 +1,14 @@
 import React, { createContext, useContext, useEffect, useState, useCallback, useRef } from 'react';
 import { useColorScheme } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { DARK_THEME, LIGHT_THEME, ThemeColors, ThemeMode } from '../theme';
+import { DARK_THEME, LIGHT_THEME, READING_FONTS, ThemeColors, ThemeMode } from '../theme';
 import {
   BibleLayoutMode,
   BookmarkItem,
   HighlightMap,
   LangCode,
   LastRead,
+  ReadingFontKey,
   ScreenRoute,
   SongLangMode,
   TabKey,
@@ -42,6 +43,9 @@ interface AppContextValue {
 
   fontSize: number;
   setFontSize: (fs: number) => void;
+
+  readingFont: ReadingFontKey;
+  setReadingFont: (font: ReadingFontKey) => void;
 
   bibleLayout: BibleLayoutMode;
   setBibleLayout: (layout: BibleLayoutMode) => void;
@@ -103,6 +107,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [themeOverride, setThemeOverride] = useState<ThemeMode | null>(null);
   const [lang, setLangState] = useState<LangCode>('en');
   const [fontSize, setFontSizeState] = useState<number>(1.15);
+  const [readingFont, setReadingFontState] = useState<ReadingFontKey>('hedvig');
   const [bibleLayout, setBibleLayoutState] = useState<BibleLayoutMode>('lines');
   const [parallelBible, setParallelBibleState] = useState<boolean>(false);
   const [reminderEnabled, setReminderEnabledState] = useState<boolean>(true);
@@ -125,6 +130,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           'dw-theme',
           'dw-lang',
           'dw-fs',
+          'dw-rfont',
           'dw-marks',
           'dw-hlmap',
           'dw-last',
@@ -142,6 +148,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           if (savedLang === 'en' || savedLang === 'ta') setLangState(savedLang);
         }
         if (map['dw-fs']) setFontSizeState(JSON.parse(map['dw-fs']));
+        if (map['dw-rfont']) {
+          const savedFont = JSON.parse(map['dw-rfont']);
+          if (READING_FONTS.some((f) => f.key === savedFont)) {
+            setReadingFontState(savedFont as ReadingFontKey);
+          }
+        }
         if (map['dw-marks']) setMarksState(JSON.parse(map['dw-marks']));
         if (map['dw-hlmap']) setHmapState(JSON.parse(map['dw-hlmap']));
         if (map['dw-last']) setLastReadState(JSON.parse(map['dw-last']));
@@ -183,6 +195,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setThemeOverride(null);
     setLangState('en');
     setFontSizeState(1.15);
+    setReadingFontState('hedvig');
     setBibleLayoutState('lines');
     setParallelBibleState(false);
     setReminderEnabledState(true);
@@ -193,6 +206,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       'dw-theme',
       'dw-lang',
       'dw-fs',
+      'dw-rfont',
       'dw-layout',
       'dw-parallel',
       'dw-rem-on',
@@ -211,6 +225,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const clamped = Math.min(1.7, Math.max(0.95, Number(fs.toFixed(2))));
     setFontSizeState(clamped);
     AsyncStorage.setItem('dw-fs', JSON.stringify(clamped)).catch(() => {});
+  }, []);
+
+  const setReadingFont = useCallback((font: ReadingFontKey) => {
+    setReadingFontState(font);
+    AsyncStorage.setItem('dw-rfont', JSON.stringify(font)).catch(() => {});
   }, []);
 
   const setBibleLayout = useCallback((layout: BibleLayoutMode) => {
@@ -357,6 +376,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setLang,
         fontSize,
         setFontSize,
+        readingFont,
+        setReadingFont,
         bibleLayout,
         setBibleLayout,
         parallelBible,

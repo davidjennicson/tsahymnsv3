@@ -62,4 +62,14 @@ export interface VerseRow {
 export type HighlightMap = Record<string, number>;
 export type SongLangMode = 'ta' | 'en';
 export type BibleLayoutMode = 'flow' | 'lines';
+export type ReadingFontKey =
+  | 'literata'
+  | 'hedvig'
+  | 'newsreader'
+  | 'sourceSerif4'
+  | 'gambarino'
+  | 'inter'
+  | 'notoSerif'
+  | 'notoSans'
+  | 'anek';
 export type { LangCode, SongCollectionKey };

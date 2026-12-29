@@ -32,8 +32,11 @@ import {
 } from '@expo-google-fonts/instrument-serif';
 import { NotoSansTamil_400Regular } from '@expo-google-fonts/noto-sans-tamil';
 import { NotoSerifTamil_400Regular } from '@expo-google-fonts/noto-serif-tamil';
+import { Newsreader_400Regular } from '@expo-google-fonts/newsreader';
+import { SourceSerif4_400Regular } from '@expo-google-fonts/source-serif-4';
 
 import * as Notifications from 'expo-notifications';
+import { FloatingNav } from './src/components/FloatingNav';
 import { Toast } from './src/components/Toast';
 import { AppProvider, useApp } from './src/context/AppContext';
 import { BibleBooksScreen } from './src/screens/BibleBooksScreen';
@@ -195,6 +198,7 @@ const MainShell: React.FC = () => {
       >
         {renderScreen()}
       </Animated.View>
+      <FloatingNav />
       <Toast />
     </View>
   );
@@ -222,6 +226,8 @@ export default function App() {
     InstrumentSerif_400Regular_Italic,
     HedvigLettersSerif_400Regular: require('./assets/fonts/HedvigLettersSerif.ttf'),
     Gambarino_400Regular: require('./assets/fonts/Gambarino-Regular.ttf'),
+    Newsreader_400Regular,
+    SourceSerif4_400Regular,
     AnekTamil_400Regular,
     AnekTamil_500Medium,
   });

@@ -3,11 +3,12 @@ import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-nat
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Slider from '@react-native-community/slider';
 import { useSQLiteContext } from 'expo-sqlite';
+import { FontPicker } from '../components/FontPicker';
 import { ScreenHeader } from '../components/ScreenHeader';
 import { LANGS } from '../constants/data';
 import { useApp } from '../context/AppContext';
 import { getChapterVerses } from '../db/queries';
-import { FONTS, getCardSurface, HLS } from '../theme';
+import { FONTS, getCardSurface, getReadingFontFamily, HLS } from '../theme';
 
 export const ReadingSettingsScreen: React.FC = () => {
   const db = useSQLiteContext();
@@ -17,6 +18,8 @@ export const ReadingSettingsScreen: React.FC = () => {
     setLang,
     fontSize,
     setFontSize,
+    readingFont,
+    setReadingFont,
     bibleLayout,
     setBibleLayout,
     parallelBible,
@@ -56,7 +59,7 @@ export const ReadingSettingsScreen: React.FC = () => {
   }, [db, lang]);
 
   const fsPx = fontSize * 16;
-  const verseFont = FONTS.serif;
+  const verseFont = getReadingFontFamily(readingFont);
 
   return (
     <ScrollView
@@ -164,6 +167,11 @@ export const ReadingSettingsScreen: React.FC = () => {
           </View>
         </>
       )}
+
+      <Text style={[styles.grp, { color: colors.t2 }]}>FONT</Text>
+      <View style={[styles.sliderCard, cardSurface]}>
+        <FontPicker value={readingFont} onChange={setReadingFont} />
+      </View>
 
       <Text style={[styles.grp, { color: colors.t2 }]}>TEXT SIZE</Text>
       <View style={[styles.sliderCard, cardSurface]}>
@@ -363,6 +371,6 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   previewText: {
-    fontFamily: FONTS.serif,
+    fontFamily: FONTS.hedvigSerif,
   },
 });
