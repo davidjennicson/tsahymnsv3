@@ -1,0 +1,24 @@
+{
+  "expo": {
+    "name": "Salvation Army Hymns",
+    "slug": "salvation-army-hymns",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.app.tsasioniwts"
+    },
+    "android": {
+      "package": "com.app.tsasioniwts",
+      "edgeToEdgeEnabled": true
+    },
+    "plugins": [
+      "expo-sqlite",
+      "expo-font",
+      "expo-asset",
+      "expo-sharing"
+    ]
+  }
+}

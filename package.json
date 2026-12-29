@@ -1,0 +1,40 @@
+{
+  "name": "salvation-army-hymns",
+  "version": "1.0.0",
+  "main": "index.ts",
+  "scripts": {
+    "start": "expo start",
+    "android": "expo start --android",
+    "ios": "expo start --ios",
+    "web": "expo start --web"
+  },
+  "dependencies": {
+    "@expo-google-fonts/anek-tamil": "^0.4.1",
+    "@expo-google-fonts/instrument-serif": "^0.4.1",
+    "@expo-google-fonts/inter": "^0.4.3",
+    "@expo-google-fonts/literata": "^0.4.3",
+    "@expo-google-fonts/noto-sans-tamil": "^0.4.3",
+    "@expo-google-fonts/noto-serif-tamil": "^0.4.1",
+    "@react-native-async-storage/async-storage": "2.2.0",
+    "@react-native-community/slider": "5.2.1",
+    "@types/react": "~19.3.0",
+    "expo": "latest",
+    "expo-asset": "~58.0.21",
+    "expo-blur": "~58.0.6",
+    "expo-file-system": "~58.0.18",
+    "expo-font": "~58.0.12",
+    "expo-linear-gradient": "~58.0.4",
+    "expo-notifications": "~58.1.12",
+    "expo-sharing": "~58.0.24",
+    "expo-sqlite": "~58.0.19",
+    "react": "19.3.0",
+    "react-native": "0.88.2",
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-svg": "15.16.0",
+    "react-native-view-shot": "6.1.1"
+  },
+  "devDependencies": {
+    "typescript": "latest"
+  },
+  "private": true
+}
